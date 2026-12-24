@@ -1,0 +1,14 @@
+{
+ "dimensions": {
+  "minecraft:overworld": {
+   "type": "lastsignal:mata",
+   "generator": {
+    "type": "lastsignal:mata",
+    "biome_source": {
+     "type": "minecraft:fixed",
+     "biome": "lastsignal:mata"
+    }
+   }
+  }
+ }
+}

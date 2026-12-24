@@ -1,0 +1,55 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = '1.0.0'
+base.archivesName = 'LastSignal'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// -Ppasta=build_teste monta em outra pasta: da para testar sem mexer no jogo que esta aberto
+if (project.hasProperty('pasta'))
+    layout.buildDirectory = file(project.property('pasta'))
+
+sourceSets {
+    fotos {                                   // o jogo se fotografa sozinho (Fotografo.java); nao vai no mod
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    addModdingDependenciesTo(sourceSets.fotos)
+    mods {
+        lastsignal { sourceSet sourceSets.main }
+        comFotos {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.fotos
+        }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.lastsignal]
+        }
+        testes {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'lastsignal'
+            loadedMods = [mods.lastsignal]
+        }
+        fotos {
+            client()
+            sourceSet = sourceSets.fotos
+            loadedMods = [mods.comFotos]
+            gameDirectory = file('run_fotos')
+            jvmArgument '-Xmx2G'
+            environment 'ALSOFT_DRIVERS', 'null'                 // nao encosta no aparelho de som do computador
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

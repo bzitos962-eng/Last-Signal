@@ -1,0 +1,135 @@
+{
+ "toque": {
+  "sounds": [
+   {
+    "name": "lastsignal:toque",
+    "stream": false
+   }
+  ],
+  "subtitle": "subtitles.lastsignal.toque"
+ },
+ "mensagem": {
+  "sounds": [
+   {
+    "name": "lastsignal:mensagem",
+    "stream": false
+   }
+  ],
+  "subtitle": "subtitles.lastsignal.mensagem"
+ },
+ "chamando": {
+  "sounds": [
+   {
+    "name": "lastsignal:chamando",
+    "stream": false
+   }
+  ]
+ },
+ "clique": {
+  "sounds": [
+   {
+    "name": "lastsignal:clique",
+    "stream": false
+   }
+  ]
+ },
+ "celular": {
+  "sounds": [
+   {
+    "name": "lastsignal:celular",
+    "stream": false
+   }
+  ],
+  "subtitle": "subtitles.lastsignal.celular"
+ },
+ "bipe": {
+  "sounds": [
+   {
+    "name": "lastsignal:bipe",
+    "stream": false
+   }
+  ]
+ },
+ "bipe_estranho": {
+  "sounds": [
+   {
+    "name": "lastsignal:bipe_estranho",
+    "stream": false
+   }
+  ]
+ },
+ "voz_miller": {
+  "sounds": [
+   {
+    "name": "lastsignal:voz_miller",
+    "stream": false
+   }
+  ]
+ },
+ "voz_agua": {
+  "sounds": [
+   {
+    "name": "lastsignal:voz_agua",
+    "stream": false
+   }
+  ]
+ },
+ "batidas": {
+  "sounds": [
+   {
+    "name": "lastsignal:batidas",
+    "stream": false
+   }
+  ],
+  "subtitle": "subtitles.lastsignal.batidas"
+ },
+ "galho": {
+  "sounds": [
+   {
+    "name": "lastsignal:galho",
+    "stream": false
+   }
+  ],
+  "subtitle": "subtitles.lastsignal.galho"
+ },
+ "vento": {
+  "sounds": [
+   {
+    "name": "lastsignal:vento",
+    "stream": true
+   }
+  ]
+ },
+ "motor": {
+  "sounds": [
+   {
+    "name": "lastsignal:motor",
+    "stream": false
+   }
+  ]
+ },
+ "freada": {
+  "sounds": [
+   {
+    "name": "lastsignal:freada",
+    "stream": false
+   }
+  ]
+ },
+ "buzina": {
+  "sounds": [
+   {
+    "name": "lastsignal:buzina",
+    "stream": false
+   }
+  ]
+ },
+ "porta_carro": {
+  "sounds": [
+   {
+    "name": "lastsignal:porta_carro",
+    "stream": false
+   }
+  ]
+ }
+}

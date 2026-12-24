@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="lastsignal"
+version="1.0.0"
+displayName="Last Signal: Shadow in the Woods"
+authors="Felipe S.V"
+description='''A very rich man bought this land. He pays you to search it with a metal detector.
+
+Um homem muito rico comprou este terreno. Ele paga você para vasculhar tudo com um detector de metais.'''
+
+[[dependencies.lastsignal]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.lastsignal]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="AFTER"
+side="BOTH"

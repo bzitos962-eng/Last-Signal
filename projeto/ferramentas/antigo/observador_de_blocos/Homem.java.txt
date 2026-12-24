@@ -1,0 +1,344 @@
+package lastsignal.cliente;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import lastsignal.Coisas;
+import lastsignal.LastSignal;
+import lastsignal.Observador;
+
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** O corpo do Observador, gerado por ferramentas/observador.py: homem alto demais e esquelético, magro, de braços compridos, dedos longos, corcunda, crânio fundo e farrapos. */
+public class Homem extends EntityRenderer<Observador> {
+	private static final ModelLayerLocation CORPO = new ModelLayerLocation(LastSignal.id("observador"), "main");
+	private static final ResourceLocation PELE = LastSignal.id("textures/entity/observador.png"), OLHOS = LastSignal.id("textures/entity/observador_olhos.png");
+	private static final float ESCALA = 0.52F;
+	private final ModelPart raiz, quadril, abdomen, peito, pescoco, cabeca, bracoD, bracoE, anteD, anteE, maoD, maoE, polegarD, polegarE;
+	private final ModelPart[] dedosD = new ModelPart[4], pontasD = new ModelPart[4], dedosE = new ModelPart[4], pontasE = new ModelPart[4];
+
+	@EventBusSubscriber(modid = LastSignal.ID, value = Dist.CLIENT)
+	public static class Registro {
+		@SubscribeEvent
+		public static void camadas(EntityRenderersEvent.RegisterLayerDefinitions event) {
+			event.registerLayerDefinition(CORPO, Homem::forma);
+		}
+
+		@SubscribeEvent
+		public static void desenhos(EntityRenderersEvent.RegisterRenderers event) {
+			event.registerEntityRenderer(Coisas.OBSERVADOR.get(), Homem::new);
+		}
+
+		@SubscribeEvent
+		public static void itens(FMLClientSetupEvent event) {
+			event.enqueueWork(() -> ItemProperties.register(Coisas.DETECTOR.get(), LastSignal.id("sinal"), (i, m, q, s) -> q != net.minecraft.client.Minecraft.getInstance().player ? 0 : Recebe.estado.sinal() <= 0 ? 0 : Math.max(0.2F, Recebe.estado.sinal() / 100F)));
+			event.enqueueWork(() -> ItemProperties.register(Coisas.CELULAR.get(), LastSignal.id("tocando"), (i, m, q, s) -> Recebe.estado.liga().isEmpty() ? 0 : 1));
+		}
+	}
+
+	private static LayerDefinition forma() {
+		MeshDefinition m = new MeshDefinition();
+		var r = m.getRoot();
+		var quadril = r.addOrReplaceChild("quadril", CubeListBuilder.create()
+			.texOffs(167, 1).addBox(-6F, -5F, -3F, 12F, 7F, 7F)
+			.texOffs(22, 68).addBox(6F, -2F, -3F, 1F, 3F, 4F)
+			.texOffs(33, 68).addBox(-7F, -2F, -3F, 1F, 3F, 4F)
+			, PartPose.offset(0F, -41F, 0F));
+		var abdomen = quadril.addOrReplaceChild("abdomen", CubeListBuilder.create()
+			.texOffs(161, 21).addBox(-4F, -3F, -2F, 8F, 4F, 5F)
+			.texOffs(206, 1).addBox(-5F, -9F, -3F, 10F, 7F, 6F)
+			, PartPose.offset(0F, -5F, 0F));
+		var peito = abdomen.addOrReplaceChild("peito", CubeListBuilder.create()
+			.texOffs(128, 1).addBox(-6F, -7.5F, -3F, 12F, 8F, 7F)
+			.texOffs(1, 1).addBox(-7F, -15.5F, -4F, 14F, 9F, 8F)
+			.texOffs(1, 21).addBox(-9F, -17.5F, -2F, 18F, 3F, 5F)
+			.texOffs(94, 21).addBox(-5F, -16.5F, 4F, 10F, 10F, 2F)
+			.texOffs(196, 38).addBox(-3F, -20.5F, 2F, 6F, 6F, 2F)
+			.texOffs(44, 68).addBox(-1F, -13.5F, -5F, 2F, 10F, 1F)
+			.texOffs(1, 81).addBox(2F, -16.5F, -5F, 6F, 1F, 1F)
+			.texOffs(16, 81).addBox(-8F, -16.5F, -5F, 6F, 1F, 1F)
+			, PartPose.offset(0F, -8.5F, 0F));
+		var pescoco = peito.addOrReplaceChild("pescoco", CubeListBuilder.create()
+			.texOffs(31, 38).addBox(-2F, -7.5F, -2F, 4F, 9F, 4F)
+			.texOffs(88, 81).addBox(-1F, -4.5F, -3F, 2F, 2F, 1F)
+			, PartPose.offset(0F, -17F, 0F));
+		var cabeca = pescoco.addOrReplaceChild("cabeca", CubeListBuilder.create()
+			.texOffs(46, 1).addBox(-4F, -10F, -4.5F, 8F, 10F, 9F)
+			.texOffs(213, 38).addBox(-3F, -7F, 4.5F, 6F, 6F, 2F)
+			.texOffs(111, 68).addBox(-4F, -7F, -5.5F, 8F, 2F, 1F)
+			.texOffs(95, 81).addBox(-3F, -5F, -5F, 2F, 2F, 1F)
+			.texOffs(102, 81).addBox(1F, -5F, -5F, 2F, 2F, 1F)
+			.texOffs(109, 81).addBox(-0.5F, -5F, -5.5F, 1F, 3F, 1F)
+			.texOffs(114, 81).addBox(-1F, -2F, -5.5F, 2F, 1F, 1F)
+			.texOffs(182, 68).addBox(2F, -4F, -5.5F, 2F, 2F, 2F)
+			.texOffs(191, 68).addBox(-4F, -4F, -5.5F, 2F, 2F, 2F)
+			.texOffs(51, 68).addBox(-3F, -2F, -5.5F, 6F, 2F, 2F)
+			.texOffs(52, 54).addBox(-3F, 0F, -5.5F, 6F, 2F, 4F)
+			.texOffs(218, 68).addBox(-2F, 0F, -6.5F, 4F, 2F, 1F)
+			.texOffs(229, 68).addBox(4F, -5F, -0.5F, 1F, 3F, 2F)
+			.texOffs(236, 68).addBox(-5F, -5F, -0.5F, 1F, 3F, 2F)
+			, PartPose.offset(0F, -7.5F, -0.5F));
+		var braco_d = peito.addOrReplaceChild("braco_d", CubeListBuilder.create()
+			.texOffs(230, 38).addBox(-2F, -3F, -2F, 4F, 4F, 4F)
+			.texOffs(226, 21).addBox(-1.5F, 0F, -2F, 3F, 11F, 4F)
+			.texOffs(107, 54).addBox(-1.5F, 11F, -1F, 3F, 6F, 3F)
+			.texOffs(171, 54).addBox(-1.5F, 15F, -2F, 3F, 3F, 4F)
+			, PartPose.offset(9.5F, -15.5F, 0F));
+		var ante_d = braco_d.addOrReplaceChild("ante_d", CubeListBuilder.create()
+			.texOffs(48, 38).addBox(-1.5F, 0F, -2F, 3F, 9F, 4F)
+			.texOffs(201, 54).addBox(-1F, 9F, -1F, 2F, 9F, 2F)
+			.texOffs(200, 68).addBox(-1F, 17F, -1F, 2F, 2F, 2F)
+			, PartPose.offset(0F, 17F, 0F));
+		var mao_d = ante_d.addOrReplaceChild("mao_d", CubeListBuilder.create()
+			.texOffs(68, 68).addBox(-1.5F, 0F, -1F, 3F, 4F, 2F)
+			, PartPose.offset(0F, 19F, 0F));
+		var dedo1_d = mao_d.addOrReplaceChild("dedo1_d", CubeListBuilder.create()
+			.texOffs(121, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(-1.15F, 3.2F, -0.1F));
+		var ponta1_d = dedo1_d.addOrReplaceChild("ponta1_d", CubeListBuilder.create()
+			.texOffs(145, 81).addBox(-0.23F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(181, 81).addBox(-0.17F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo2_d = mao_d.addOrReplaceChild("dedo2_d", CubeListBuilder.create()
+			.texOffs(124, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(-0.35F, 3.2F, -0.1F));
+		var ponta2_d = dedo2_d.addOrReplaceChild("ponta2_d", CubeListBuilder.create()
+			.texOffs(148, 81).addBox(-0.23F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(184, 81).addBox(-0.17F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo3_d = mao_d.addOrReplaceChild("dedo3_d", CubeListBuilder.create()
+			.texOffs(127, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(0.4F, 3.2F, -0.1F));
+		var ponta3_d = dedo3_d.addOrReplaceChild("ponta3_d", CubeListBuilder.create()
+			.texOffs(151, 81).addBox(-0.23F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(187, 81).addBox(-0.17F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo4_d = mao_d.addOrReplaceChild("dedo4_d", CubeListBuilder.create()
+			.texOffs(130, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(1.1F, 3.2F, -0.1F));
+		var ponta4_d = dedo4_d.addOrReplaceChild("ponta4_d", CubeListBuilder.create()
+			.texOffs(154, 81).addBox(-0.23F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(190, 81).addBox(-0.17F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var polegar_d = mao_d.addOrReplaceChild("polegar_d", CubeListBuilder.create()
+			.texOffs(157, 81).addBox(-1F, -0.1F, -0.25F, 0.5F, 2.2F, 0.5F)
+			.texOffs(160, 81).addBox(-0.75F, 2F, -0.3F, 0.5F, 1.9F, 0.5F)
+			, PartPose.offset(-1.45F, 1.8F, -0.2F));
+		var braco_e = peito.addOrReplaceChild("braco_e", CubeListBuilder.create()
+			.texOffs(1, 54).addBox(-2F, -3F, -2F, 4F, 4F, 4F)
+			.texOffs(241, 21).addBox(-1.5F, 0F, -2F, 3F, 11F, 4F)
+			.texOffs(120, 54).addBox(-1.5F, 11F, -1F, 3F, 6F, 3F)
+			.texOffs(186, 54).addBox(-1.5F, 15F, -2F, 3F, 3F, 4F)
+			, PartPose.offset(-9.5F, -15.5F, 0F));
+		var ante_e = braco_e.addOrReplaceChild("ante_e", CubeListBuilder.create()
+			.texOffs(63, 38).addBox(-1.5F, 0F, -2F, 3F, 9F, 4F)
+			.texOffs(210, 54).addBox(-1F, 9F, -1F, 2F, 9F, 2F)
+			.texOffs(209, 68).addBox(-1F, 17F, -1F, 2F, 2F, 2F)
+			.texOffs(139, 38).addBox(-2F, 3F, -2.5F, 4F, 3F, 5F)
+			.texOffs(133, 54).addBox(-2F, 7F, -2.5F, 4F, 1F, 5F)
+			, PartPose.offset(0F, 17F, 0F));
+		var mao_e = ante_e.addOrReplaceChild("mao_e", CubeListBuilder.create()
+			.texOffs(79, 68).addBox(-1.5F, 0F, -1F, 3F, 4F, 2F)
+			, PartPose.offset(0F, 19F, 0F));
+		var dedo1_e = mao_e.addOrReplaceChild("dedo1_e", CubeListBuilder.create()
+			.texOffs(133, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(1.15F, 3.2F, -0.1F));
+		var ponta1_e = dedo1_e.addOrReplaceChild("ponta1_e", CubeListBuilder.create()
+			.texOffs(163, 81).addBox(-0.27F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(193, 81).addBox(-0.33F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo2_e = mao_e.addOrReplaceChild("dedo2_e", CubeListBuilder.create()
+			.texOffs(136, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(0.35F, 3.2F, -0.1F));
+		var ponta2_e = dedo2_e.addOrReplaceChild("ponta2_e", CubeListBuilder.create()
+			.texOffs(166, 81).addBox(-0.27F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(196, 81).addBox(-0.33F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo3_e = mao_e.addOrReplaceChild("dedo3_e", CubeListBuilder.create()
+			.texOffs(139, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(-0.4F, 3.2F, -0.1F));
+		var ponta3_e = dedo3_e.addOrReplaceChild("ponta3_e", CubeListBuilder.create()
+			.texOffs(169, 81).addBox(-0.27F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(199, 81).addBox(-0.33F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var dedo4_e = mao_e.addOrReplaceChild("dedo4_e", CubeListBuilder.create()
+			.texOffs(142, 81).addBox(-0.25F, -0.1F, -0.25F, 0.5F, 3.2F, 0.5F)
+			, PartPose.offset(-1.1F, 3.2F, -0.1F));
+		var ponta4_e = dedo4_e.addOrReplaceChild("ponta4_e", CubeListBuilder.create()
+			.texOffs(172, 81).addBox(-0.27F, 0F, -0.2F, 0.46F, 2F, 0.5F)
+			.texOffs(202, 81).addBox(-0.33F, 2F, -0.12F, 0.3F, 1.5F, 0.36F)
+			, PartPose.offset(0F, 3.1F, 0F));
+		var polegar_e = mao_e.addOrReplaceChild("polegar_e", CubeListBuilder.create()
+			.texOffs(175, 81).addBox(0F, -0.1F, -0.25F, 0.5F, 2.2F, 0.5F)
+			.texOffs(178, 81).addBox(0.25F, 2F, -0.3F, 0.5F, 1.9F, 0.5F)
+			, PartPose.offset(1.45F, 1.8F, -0.2F));
+		var farrapos = quadril.addOrReplaceChild("farrapos", CubeListBuilder.create()
+			.texOffs(81, 1).addBox(-7F, -3F, -4F, 14F, 4F, 9F)
+			.texOffs(90, 68).addBox(-6F, -9F, -5F, 2F, 9F, 1F)
+			.texOffs(175, 68).addBox(-3F, -6F, -5F, 2F, 6F, 1F)
+			.texOffs(249, 54).addBox(-1F, -12F, -5F, 2F, 12F, 1F)
+			.texOffs(130, 68).addBox(2F, -8F, -5F, 2F, 8F, 1F)
+			.texOffs(83, 81).addBox(5F, -4F, -5F, 1F, 4F, 1F)
+			.texOffs(137, 68).addBox(-6F, -8F, 5F, 2F, 8F, 1F)
+			.texOffs(243, 68).addBox(-2F, -4F, 5F, 2F, 4F, 1F)
+			.texOffs(1, 68).addBox(1F, -11F, 5F, 2F, 11F, 1F)
+			.texOffs(144, 68).addBox(4F, -7F, 5F, 2F, 7F, 1F)
+			.texOffs(8, 68).addBox(7F, -10F, -3F, 1F, 10F, 2F)
+			.texOffs(15, 68).addBox(-8F, -10F, -3F, 1F, 10F, 2F)
+			.texOffs(151, 68).addBox(7F, -6F, 0F, 1F, 6F, 2F)
+			.texOffs(158, 68).addBox(-8F, -6F, 0F, 1F, 6F, 2F)
+			.texOffs(97, 68).addBox(7F, -8F, 2F, 1F, 8F, 2F)
+			.texOffs(104, 68).addBox(-8F, -8F, 2F, 1F, 8F, 2F)
+			, PartPose.offset(0F, -3F, 0F));
+		var coxa_d = r.addOrReplaceChild("coxa_d", CubeListBuilder.create()
+			.texOffs(48, 21).addBox(-2.5F, -1F, -3F, 5F, 10F, 6F)
+			.texOffs(188, 21).addBox(-2F, 9F, -2F, 4F, 8F, 5F)
+			.texOffs(97, 38).addBox(-2F, 16F, -3F, 4F, 2F, 6F)
+			, PartPose.offset(3.5F, -40F, 0F));
+		var canela_d = coxa_d.addOrReplaceChild("canela_d", CubeListBuilder.create()
+			.texOffs(119, 21).addBox(-2F, 0F, -2F, 4F, 7F, 6F)
+			.texOffs(1, 38).addBox(-1.5F, 7F, -2F, 3F, 11F, 4F)
+			.texOffs(165, 68).addBox(-0.5F, 7F, -3F, 1F, 10F, 1F)
+			.texOffs(219, 54).addBox(-1.5F, 17F, -2F, 3F, 2F, 4F)
+			, PartPose.offset(0F, 17F, 0F));
+		var pe_d = canela_d.addOrReplaceChild("pe_d", CubeListBuilder.create()
+			.texOffs(18, 54).addBox(-2F, 0F, 0F, 4F, 4F, 4F)
+			.texOffs(158, 38).addBox(-2F, 0F, -4F, 4F, 3F, 5F)
+			.texOffs(73, 54).addBox(-2F, 1F, -7F, 4F, 3F, 4F)
+			.texOffs(59, 81).addBox(-2F, 2.4F, -8.8F, 0.6F, 1.6F, 1.9F)
+			.texOffs(31, 81).addBox(-1.25F, 2.4F, -9.2F, 0.65F, 1.6F, 1.9F)
+			.texOffs(45, 81).addBox(-0.45F, 2.4F, -9F, 0.65F, 1.6F, 1.9F)
+			.texOffs(71, 81).addBox(0.35F, 2.4F, -8.6F, 0.6F, 1.6F, 1.9F)
+			, PartPose.offset(0F, 19F, 0F));
+		var coxa_e = r.addOrReplaceChild("coxa_e", CubeListBuilder.create()
+			.texOffs(71, 21).addBox(-2.5F, -1F, -3F, 5F, 10F, 6F)
+			.texOffs(207, 21).addBox(-2F, 9F, -2F, 4F, 8F, 5F)
+			.texOffs(118, 38).addBox(-2F, 16F, -3F, 4F, 2F, 6F)
+			, PartPose.offset(-3.5F, -40F, 0F));
+		var canela_e = coxa_e.addOrReplaceChild("canela_e", CubeListBuilder.create()
+			.texOffs(140, 21).addBox(-2F, 0F, -2F, 4F, 7F, 6F)
+			.texOffs(16, 38).addBox(-1.5F, 7F, -2F, 3F, 11F, 4F)
+			.texOffs(170, 68).addBox(-0.5F, 7F, -3F, 1F, 10F, 1F)
+			.texOffs(234, 54).addBox(-1.5F, 17F, -2F, 3F, 2F, 4F)
+			.texOffs(78, 38).addBox(-2F, 7F, -2.5F, 4F, 4F, 5F)
+			.texOffs(152, 54).addBox(-2F, 12F, -2.5F, 4F, 1F, 5F)
+			, PartPose.offset(0F, 17F, 0F));
+		var pe_e = canela_e.addOrReplaceChild("pe_e", CubeListBuilder.create()
+			.texOffs(35, 54).addBox(-2F, 0F, 0F, 4F, 4F, 4F)
+			.texOffs(177, 38).addBox(-2F, 0F, -4F, 4F, 3F, 5F)
+			.texOffs(90, 54).addBox(-2F, 1F, -7F, 4F, 3F, 4F)
+			.texOffs(65, 81).addBox(1.4F, 2.4F, -8.8F, 0.6F, 1.6F, 1.9F)
+			.texOffs(38, 81).addBox(0.6F, 2.4F, -9.2F, 0.65F, 1.6F, 1.9F)
+			.texOffs(52, 81).addBox(-0.2F, 2.4F, -9F, 0.65F, 1.6F, 1.9F)
+			.texOffs(77, 81).addBox(-0.95F, 2.4F, -8.6F, 0.6F, 1.6F, 1.9F)
+			, PartPose.offset(0F, 19F, 0F));
+		return LayerDefinition.create(m, 256, 256);
+	}
+
+	private Homem(EntityRendererProvider.Context c) {
+		super(c);
+		raiz = c.bakeLayer(CORPO);
+		quadril = raiz.getChild("quadril");
+		abdomen = quadril.getChild("abdomen");
+		peito = abdomen.getChild("peito");
+		pescoco = peito.getChild("pescoco");
+		cabeca = pescoco.getChild("cabeca");
+		bracoD = peito.getChild("braco_d");
+		bracoE = peito.getChild("braco_e");
+		anteD = bracoD.getChild("ante_d");
+		anteE = bracoE.getChild("ante_e");
+		maoD = anteD.getChild("mao_d");
+		maoE = anteE.getChild("mao_e");
+		polegarD = maoD.getChild("polegar_d");
+		polegarE = maoE.getChild("polegar_e");
+		for (int i = 0; i < 4; i++) {
+			dedosD[i] = maoD.getChild("dedo" + (i + 1) + "_d");
+			pontasD[i] = dedosD[i].getChild("ponta" + (i + 1) + "_d");
+			dedosE[i] = maoE.getChild("dedo" + (i + 1) + "_e");
+			pontasE[i] = dedosE[i].getChild("ponta" + (i + 1) + "_e");
+		}
+	}
+
+	/** um braco: solto ele pende ao lado do corpo; com agarra > 0 o cotovelo vai para tras e a mao se apoia no tronco */
+	private static void braco(ModelPart braco, ModelPart ante, ModelPart mao, ModelPart polegar, ModelPart[] dedos, ModelPart[] pontas, int s, float agarra, float t, float respira, float tremor, boolean tranco) {
+		float esp = tranco ? 0.22F * Mth.sin(t * 5.3F) : 0;                       // espasmo junto com o tranco da cabeca
+		braco.xRot = Mth.lerp(agarra, 0.06F + 0.025F * Mth.sin(t / 19) + 0.02F * respira, -0.45F);
+		braco.zRot = Mth.lerp(agarra, s * 0.04F, s * 0.07F);
+		braco.yRot = 0;
+		ante.xRot = Mth.lerp(agarra, 0.16F + 0.03F * respira, 1.25F);
+		ante.zRot = Mth.lerp(agarra, 0, -s * 0.58F);
+		mao.xRot = Mth.lerp(agarra, -0.05F, 0.10F);
+		mao.zRot = Mth.lerp(agarra, 0, -s * 0.12F);
+		for (int i = 0; i < dedos.length; i++) {
+			float solta = 0.12F + 0.07F * i + 0.05F * Mth.sin(t * 0.8F + i * 1.9F) + 0.04F * tremor;
+			float presa = 1.05F + 0.13F * i + 0.04F * Mth.sin(t * 1.7F + i) + 0.06F * tremor;
+			dedos[i].xRot = Mth.lerp(agarra, solta, presa) + esp * (0.5F + 0.2F * i);
+			dedos[i].zRot = -s * 0.07F * agarra * (i - 1.5F);                      // os dedos se juntam como uma garra
+			pontas[i].xRot = Mth.lerp(agarra, 0.18F + 0.03F * Mth.sin(t * 1.1F + i * 2.3F), 0.72F + 0.07F * i + 0.05F * tremor) + esp;
+			pontas[i].zRot = 0;
+		}
+		polegar.xRot = Mth.lerp(agarra, 0.10F + 0.04F * Mth.sin(t * 0.6F + 1), 0.75F + 0.05F * tremor) + esp;
+		polegar.zRot = s * (0.22F + 0.50F * agarra + 0.06F * Mth.sin(t * 0.6F + 0.4F));
+	}
+
+	@Override
+	public void render(Observador o, float giro, float parte, PoseStack p, MultiBufferSource b, int luz) {
+		float espia = Mth.lerp(parte, o.antes, o.agora), t = o.tickCount + parte, lado = Math.signum(espia), quanto = Math.abs(espia);
+		float respira = Mth.sin(t * 0.06F), tremor = Mth.sin(t * 2.1F) * Mth.sin(t * 0.37F + 1.3F);
+		boolean tranco = Mth.sin(t * 0.9F) * Mth.sin(t * 0.13F) > 0.93F;            // um tranco, de vez em quando
+		float tique = tranco ? 0.16F : 0;
+
+		// tronco: corcunda, respiracao lenta; o corpo inclina para o lado do tronco e a cabeca pende para o outro
+		quadril.zRot = -lado * 0.11F * quanto + 0.010F * Mth.sin(t * 0.05F);
+		quadril.yRot = 0.03F * Mth.sin(t * 0.17F);
+		quadril.xRot = 0;
+		abdomen.xRot = 0.07F + 0.020F * respira;
+		abdomen.zRot = lado * 0.03F * quanto;
+		peito.xRot = 0.10F - 0.026F * respira;
+		peito.zRot = lado * 0.05F * quanto + 0.006F * tremor;
+		peito.yRot = -lado * 0.05F * quanto;
+		pescoco.xRot = -0.05F + 0.018F * Mth.sin(t * 0.09F);
+		pescoco.zRot = lado * 0.10F * quanto;
+		pescoco.yRot = -lado * 0.12F * quanto;
+		cabeca.zRot = lado * (0.12F + 0.36F * quanto) + tique + 0.012F * tremor;
+		cabeca.xRot = 0.10F - 0.10F * quanto + 0.03F * Mth.sin(t / 23) + (tranco ? 0.05F : 0);
+		cabeca.yRot = -lado * 0.10F * quanto + (tranco ? 0.10F * Mth.sin(t * 7.7F) : 0);
+
+		// o braco do lado do tronco (modelo -X quando espia > 0) agarra; o outro pende
+		braco(bracoD, anteD, maoD, polegarD, dedosD, pontasD, 1, lado < 0 ? quanto : 0, t, respira, tremor, tranco);
+		braco(bracoE, anteE, maoE, polegarE, dedosE, pontasE, -1, lado > 0 ? quanto : 0, t, respira, tremor, tranco);
+
+		p.pushPose();
+		p.mulPose(Axis.YP.rotationDegrees(180 - giro));
+		p.scale(-ESCALA, -ESCALA, ESCALA);
+		raiz.render(p, b.getBuffer(RenderType.entityCutoutNoCull(PELE)), luz / 2 & 0xF000F0, OverlayTexture.NO_OVERLAY);
+		float pisca = Mth.sin(t * 0.071F) > 0.985F ? 0 : 1;
+		if (pisca > 0)                                                              // a raiz inteira: so os pixels dos olhos sao opacos na textura dos olhos
+			raiz.render(p, b.getBuffer(RenderType.eyes(OLHOS)), 0xF000F0, OverlayTexture.NO_OVERLAY);
+		p.popPose();
+		super.render(o, giro, parte, p, b, luz);
+	}
+
+	@Override
+	public ResourceLocation getTextureLocation(Observador o) {
+		return PELE;
+	}
+}
